@@ -1,0 +1,57 @@
+# --- documents de treball de l'equip: es guarden en local, no formen part de l'entrega ---
+puteseleccions/
+
+# --- fitxers generats (es tornen a crear amb scripts/preparar_dades.py) ---
+data/cache/
+
+# --- MDT de les zones de detall (es tornen a baixar amb scripts/descarregar_mdt.py) ---
+data/mdt/zones/
+data/mdt/llocs/
+data/mdt/blocs25/
+data/lidar/
+# --- alçàries LiDAR per cel·les i superfícies dels mapes de detall (es tornen a baixar soles: dades/alcaries.py) ---
+data/alcaries/
+
+# --- edificis del Catastro (es tornen a baixar amb scripts/descarregar_edificis.py) ---
+data/edificis/
+
+# --- textures d'alta resolucio de la Lluna (es tornen a baixar amb scripts/descarregar_textures.py --alta) ---
+data/textures/originals/
+data/textures/lluna_8k.jpg
+data/textures/lluna_altitud.npy
+
+# --- captures que generen els scripts de prova ---
+captures/
+
+# --- Python, sistema i editors ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db
+desktop.ini
+imgui.ini
+.vscode/
+.idea/
+*.swp
+*~
+
+# --- entorns virtuals ---
+.venv/
+venv/
+env/
+.conda/
+
+# --- configuracio local i credencials (no s'han de pujar mai) ---
+.env
+.env.*
+*.pem
+*.key
+credentials*.json
+
+# --- registres i fitxers temporals ---
+*.log
+*.tmp
+*.lock
