@@ -279,10 +279,36 @@ def en_calcul(cami_mdt, clau, rect=None, pas_azimut=PAS_AZIMUT):
     try:
         with open(marca) as f:
             pid = int(f.read().strip() or 0)
-        os.kill(pid, 0)          # no envia res: nomes comprova que el proces existeix
+        if not _proces_viu(pid):
+            return False
         return pid != os.getpid()
     except (OSError, ValueError):
         return False
+
+
+def _proces_viu(pid):
+    """Si el proces pid existeix. Linux i macOS: os.kill(pid, 0) no envia res i llanca OSError si no existeix (com a la
+    versio original). A Windows no es pot fer aixi: el senyal 0 es CTRL_C_EVENT i os.kill enviaria un Ctrl+C. Es
+    pregunta al sistema (OpenProcess i GetExitCodeProcess)."""
+    if os.name != 'nt':
+        os.kill(pid, 0)
+        return True
+    import ctypes
+    from ctypes import wintypes
+    k32 = ctypes.WinDLL('kernel32', use_last_error=True)
+    k32.OpenProcess.argtypes = (wintypes.DWORD, wintypes.BOOL, wintypes.DWORD)
+    k32.OpenProcess.restype = wintypes.HANDLE
+    k32.GetExitCodeProcess.argtypes = (wintypes.HANDLE, ctypes.POINTER(wintypes.DWORD))
+    k32.GetExitCodeProcess.restype = wintypes.BOOL
+    k32.CloseHandle.argtypes = (wintypes.HANDLE,)
+    h = k32.OpenProcess(0x1000, False, pid)          # PROCESS_QUERY_LIMITED_INFORMATION
+    if not h:
+        return ctypes.get_last_error() == 5          # ERROR_ACCESS_DENIED: existeix (d'un altre usuari)
+    try:
+        codi = wintypes.DWORD()
+        return bool(k32.GetExitCodeProcess(h, ctypes.byref(codi))) and codi.value == 259   # STILL_ACTIVE
+    finally:
+        k32.CloseHandle(h)
 
 
 def _calcular(cami_mdt, clau, cami_peninsula, avis, lluny, cami_ulls, rect, pas_azimut):

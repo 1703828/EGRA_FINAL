@@ -23,6 +23,7 @@ seus edificis cobreixen 2 x 2 km (MEITAT_ANTIGA_M).
 Espai: uns 20-60 MB per lloc (sobretot la memoria cau del relleu i de la malla). Es guarden com a molt MAX_LLOCS; en
 preparar-ne un de nou, s'esborren els mes antics (no els protegits: els que hi ha carregats).
 """
+import contextlib
 import glob
 import json
 import os
@@ -47,6 +48,8 @@ MAX_LLOCS = 6
 _a_utm = Transformer.from_crs('EPSG:4326', CRS, always_xy=True)
 _a_latlon = Transformer.from_crs(CRS, 'EPSG:4326', always_xy=True)
 _bloqueig_esborrar = threading.Lock()
+_WINDOWS = os.name == 'nt'
+_INTENTS_WINDOWS = 100       # x 0,02 s: com a molt 2 s esperant que un altre proces deixi anar el <clau>.json
 
 
 def clau(x, y):
@@ -89,26 +92,69 @@ def cami_meta(clau_lloc):
     return os.path.join(DIR_LLOCS, f'{clau_lloc}.json')
 
 
-def meta(clau_lloc):
-    cami = cami_meta(clau_lloc)
+def _reintentar_a_windows(funcio, *args):
+    """funcio(*args). A Windows, un fitxer obert per un altre proces no es pot substituir (os.replace) i, mentre se
+    substitueix, no es pot obrir: PermissionError. Llavors es torna a provar al cap d'un moment. A Linux i macOS no
+    passa: l'error (si n'hi ha) surt de seguida, com a la versio original."""
+    for i in range(_INTENTS_WINDOWS):
+        try:
+            return funcio(*args)
+        except PermissionError:
+            if not _WINDOWS or i == _INTENTS_WINDOWS - 1:
+                raise
+            time.sleep(0.02)
+
+
+@contextlib.contextmanager
+def _bloqueig_exclusiu(cami):
+    """Bloqueig exclusiu entre processos (i entre fils) sobre el fitxer cami: s'espera fins que es lliure.
+    Linux i macOS: fcntl.flock, com a la versio original. Windows (no te fcntl): msvcrt.locking sobre el primer byte.
+    Si el proces s'atura, el sistema deixa anar el bloqueig en tots dos casos."""
+    if not _WINDOWS:
+        import fcntl
+        with open(cami, 'w') as bloqueig:
+            fcntl.flock(bloqueig, fcntl.LOCK_EX)
+            yield
+        return
+    import msvcrt
+    # 'a+b' i no 'w': no s'ha de buidar un fitxer que un altre proces pot tenir bloquejat
+    with open(cami, 'a+b', buffering=0) as bloqueig:
+        bloqueig.seek(0)                  # msvcrt.locking bloqueja a partir de la posicio actual
+        while True:
+            try:
+                msvcrt.locking(bloqueig.fileno(), msvcrt.LK_LOCK, 1)   # reintenta 10 cops (1 s) abans de fallar
+                break
+            except OSError:
+                pass                      # encara el te un altre: es continua esperant, com flock
+        try:
+            yield
+        finally:
+            bloqueig.seek(0)
+            msvcrt.locking(bloqueig.fileno(), msvcrt.LK_UNLCK, 1)
+
+
+def _llegir_meta(cami):
     if not os.path.exists(cami):
         return {}
     with open(cami) as f:
         return json.load(f)
 
 
+def meta(clau_lloc):
+    return _reintentar_a_windows(_llegir_meta, cami_meta(clau_lloc))
+
+
 def _desar_meta(clau_lloc, **canvis):
     """Afegeix canvis a <clau>.json. El relleu i el Catastro es preparen alhora en processos diferents: un bloqueig de
-    fitxer (fcntl.flock) evita que un esborri el que acaba d'escriure l'altre (llegir, canviar i escriure)."""
-    import fcntl
+    fitxer (fcntl.flock; msvcrt.locking a Windows) evita que un esborri el que acaba d'escriure l'altre (llegir,
+    canviar i escriure)."""
     os.makedirs(DIR_LLOCS, exist_ok=True)
-    with open(cami_meta(clau_lloc) + '.lock', 'w') as bloqueig:
-        fcntl.flock(bloqueig, fcntl.LOCK_EX)
+    with _bloqueig_exclusiu(cami_meta(clau_lloc) + '.lock'):
         m = meta(clau_lloc)
         m.update(canvis)
         with open(cami_meta(clau_lloc) + '.tmp', 'w') as f:
             json.dump(m, f, indent=1)
-        os.replace(cami_meta(clau_lloc) + '.tmp', cami_meta(clau_lloc))
+        _reintentar_a_windows(os.replace, cami_meta(clau_lloc) + '.tmp', cami_meta(clau_lloc))
 
 
 def nom(clau_lloc):

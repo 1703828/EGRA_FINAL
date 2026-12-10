@@ -16,10 +16,12 @@ el terra, i també allunyar-se fins a l'espai per veure com l'ombra creua la pen
 
 ### Requisits
 
-- Linux amb entorn gràfic (X11 o Wayland).
+- Linux amb entorn gràfic (X11 o Wayland), o Windows 10/11 de 64 bits.
 - Una targeta gràfica amb OpenGL 3.3 core o superior. Amb Mesa, es pot comprovar amb
-  `glxinfo | grep "OpenGL core profile version"` (paquet `mesa-utils`).
-- Conda (Miniconda o Anaconda) i Git.
+  `glxinfo | grep "OpenGL core profile version"` (paquet `mesa-utils`). A Windows, cal el controlador del fabricant
+  de la targeta (NVIDIA, AMD o Intel): el controlador genèric de Windows no té OpenGL 3.3.
+- Conda (Miniconda o Anaconda) i Git. A Windows, les ordres d'aquesta secció s'escriuen a l'*Anaconda Prompt* (o a
+  una consola on `conda` estigui activat) i són les mateixes.
 - Connexió a Internet per baixar la fotografia aèria, els edificis i el relleu dels llocs nous (veure més avall).
 
 ### Obtenir el codi
