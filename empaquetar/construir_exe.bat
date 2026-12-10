@@ -5,14 +5,14 @@ rem Les biblioteques s'instal.len en un entorn propi, .venv-exe, que no toca cap
 setlocal
 cd /d "%~dp0.."
 
-py -3.11 --version >nul 2>nul
+py -3.13 --version >nul 2>nul
 if errorlevel 1 (
     echo No es troba Python 3.11. Instal.leu-lo de https://www.python.org/downloads/ amb el "py launcher".
     exit /b 1
 )
 
 if not exist .venv-exe (
-    py -3.11 -m venv .venv-exe
+    py -3.13 -m venv .venv-exe
     if errorlevel 1 exit /b 1
 )
 call .venv-exe\Scripts\activate.bat
