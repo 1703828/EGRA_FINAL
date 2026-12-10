@@ -98,7 +98,7 @@ Té totes les funcionalitats de `python main.py`. Les descàrregues i la memòri
 s'executa des del terminal. La primera vegada que s'obre, Windows pot mostrar un avís de SmartScreen perquè
 l'executable no està signat: *Més informació > Executa igualment*.
 
-**Construir l'executable** (només cal fer-ho quan canvien les biblioteques o el llançador). Cal Python 3.11 de
+**Construir l'executable** (només cal fer-ho quan canvien les biblioteques o el llançador). Cal Python 3.13 de
 [python.org](https://www.python.org/downloads/), no el de conda. Des de l'arrel del repositori, en una consola de
 Windows:
 

@@ -1,13 +1,13 @@
 @echo off
 rem Construeix simulador_eclipsi.exe a l'arrel del repositori (Windows 10/11 de 64 bits).
-rem Cal Python 3.11 de python.org (ordre "py"). No es fa servir conda: PyInstaller no funciona be en entorns de conda.
+rem Cal Python 3.13 de python.org (ordre "py"). No es fa servir conda: PyInstaller no funciona be en entorns de conda.
 rem Les biblioteques s'instal.len en un entorn propi, .venv-exe, que no toca cap altre entorn.
 setlocal
 cd /d "%~dp0.."
 
 py -3.13 --version >nul 2>nul
 if errorlevel 1 (
-    echo No es troba Python 3.11. Instal.leu-lo de https://www.python.org/downloads/ amb el "py launcher".
+    echo No es troba Python 3.13. Instal.leu-lo de https://www.python.org/downloads/ amb el "py launcher".
     exit /b 1
 )
 
