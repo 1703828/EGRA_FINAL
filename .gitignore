@@ -40,9 +40,14 @@ imgui.ini
 
 # --- entorns virtuals ---
 .venv/
+.venv-exe/
 venv/
 env/
 .conda/
+
+# --- fitxers intermedis de PyInstaller (empaquetar/construir_exe.bat) ---
+build/
+dist/
 
 # --- configuracio local i credencials (no s'han de pujar mai) ---
 .env

@@ -84,6 +84,32 @@ El programa s'obre a la plaça Cívica de la UAB, en pausa, una hora abans que c
 El programa necessita connexió a Internet per baixar la fotografia aèria, els edificis i el relleu dels llocs nous.
 Totes les dades es desen al disc i es reutilitzen. Sense connexió, funciona amb el que ja hi ha.
 
+### Executable per a Windows (`simulador_eclipsi.exe`)
+
+A Windows, el programa també es pot obrir sense instal·lar Python ni conda, amb `simulador_eclipsi.exe`.
+L'executable porta Python i totes les biblioteques, però fa servir el codi (`main.py`, `dades/`, `grafics/`) i les
+dades (`data/`) de la carpeta on és. Per això:
+
+1. Baixeu el repositori sencer (`git clone` o *Code > Download ZIP* a GitHub).
+2. Poseu `simulador_eclipsi.exe` a l'arrel del repositori, al costat de `main.py`.
+3. Obriu-lo amb un doble clic. S'obre una consola, que mostra el que fa el programa, i la finestra del simulador.
+
+Té totes les funcionalitats de `python main.py`. Les descàrregues i la memòria cau es desen a `data/`, com quan
+s'executa des del terminal. La primera vegada que s'obre, Windows pot mostrar un avís de SmartScreen perquè
+l'executable no està signat: *Més informació > Executa igualment*.
+
+**Construir l'executable** (només cal fer-ho quan canvien les biblioteques o el llançador). Cal Python 3.11 de
+[python.org](https://www.python.org/downloads/), no el de conda. Des de l'arrel del repositori, en una consola de
+Windows:
+
+```bat
+empaquetar\construir_exe.bat
+```
+
+L'script prepara un entorn propi (`.venv-exe`), hi instal·la `requirements.txt` i PyInstaller i deixa
+`simulador_eclipsi.exe` a l'arrel. La configuració és a `empaquetar/simulador_eclipsi.spec`, i el llançador, a
+`empaquetar/simulador_eclipsi.py`.
+
 ---
 
 ## 2. Què es pot fer
@@ -245,6 +271,7 @@ dades/             Lectura de dades i càlculs, sense OpenGL
   visibilitat.py                                  Càlcul dels mapes (horitzó cap al Sol per a cada punt)
   feines.py                                       Feines en segon pla (fils i processos)
 scripts/           Preparació i descàrrega de dades i validacions del model
+empaquetar/        Construcció de simulador_eclipsi.exe per a Windows (PyInstaller)
 data/              Dades (veure la secció 5)
 ```
 

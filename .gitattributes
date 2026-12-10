@@ -1,0 +1,2 @@
+# els scripts de Windows (cmd) han de tenir salts de linia CRLF
+*.bat text eol=crlf
