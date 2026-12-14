@@ -271,6 +271,7 @@ dades/             Lectura de dades i càlculs, sense OpenGL
   visibilitat.py                                  Càlcul dels mapes (horitzó cap al Sol per a cada punt)
   feines.py                                       Feines en segon pla (fils i processos)
 scripts/           Preparació i descàrrega de dades i validacions del model
+validacio/         Validació dels mapes i proves amb el programa real (secció 5.4 de l'article)
 empaquetar/        Construcció de simulador_eclipsi.exe per a Windows (PyInstaller)
 data/              Dades (veure la secció 5)
 ```
@@ -324,6 +325,11 @@ Tots s'executen des de l'arrel del repositori, amb l'entorn `egra` activat.
 - `validar_model.py`, `comparar_nasa.py`, `validar_ombra.py`: hores i ombra contra el CNIG i la NASA (secció 3).
   Els resultats de la NASA ja són a `data/nasa/`, i la comparació funciona a qualsevol sistema. Només per tornar-los
   a calcular (`comparar_nasa.py --calcular`) cal macOS, perquè s'executa el codi de la NASA amb `osascript`.
+
+**Validació dels mapes i proves del programa** (`validacio/`): el temps observable contra un raig traçat en ECEF
+(`validar_visibilitat.py`, `validar_temps_visibilitat.py`) i proves amb el programa real, amb la finestra amagada
+(`prova_mapes.py`, `prova_consulta.py`, `prova_navegacio.py`, `prova_controls.py`, `prova_cel.py` i
+`prova_vegetacio.py`). Com s'executa cadascun és a `validacio/README.md`.
 
 ---
 
